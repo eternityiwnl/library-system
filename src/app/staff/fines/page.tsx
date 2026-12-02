@@ -9,6 +9,7 @@ import { formatDate, formatMoney } from "@/lib/format";
 import { formatPhone, normalizePhone } from "@/lib/phone";
 import { requireRole } from "@/lib/session";
 import { FineActions } from "./fine-actions";
+import { single } from "@/lib/params";
 
 const PAGE_SIZE = 30;
 const TABS = {
@@ -25,7 +26,7 @@ export default async function FinesPage({
   searchParams: Promise<{ status?: string; q?: string; page?: string }>;
 }) {
   const me = await requireRole("admin", "librarian");
-  const params = await searchParams;
+  const params = single(await searchParams);
   const tab: Tab = params.status && params.status in TABS ? (params.status as Tab) : "unpaid";
   const query = (params.q ?? "").trim();
   const page = Math.max(1, Number(params.page) || 1);

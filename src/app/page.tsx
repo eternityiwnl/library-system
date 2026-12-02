@@ -48,7 +48,7 @@ export default async function Home() {
   return (
     <>
       <SiteHeader />
-      <main className="flex-1">
+      <main id="main" className="flex-1">
         <section className="relative overflow-hidden border-b border-zinc-200 dark:border-zinc-800">
           {/* Зөөлөн ногоон туяа */}
           <div
@@ -132,8 +132,18 @@ export default async function Home() {
             </section>
           )}
 
-          {popular.length > 0 && <Shelf title="Их уншигдаж байна" books={popular} href="/catalog" />}
-          {newest.length > 0 && <Shelf title="Шинээр нэмэгдсэн" books={newest} href="/catalog" />}
+          {/* Хавтасны шилжилтийн нэр хуудсанд давхцахгүй байх ёстой — ном бүрт нэг л удаа */}
+          {popular.length > 0 && (
+            <Shelf title="Их уншигдаж байна" books={popular} href="/catalog" morphIds={new Set(popular.map((b) => b.id))} />
+          )}
+          {newest.length > 0 && (
+            <Shelf
+              title="Шинээр нэмэгдсэн"
+              books={newest}
+              href="/catalog"
+              morphIds={new Set(newest.filter((b) => !popular.some((p) => p.id === b.id)).map((b) => b.id))}
+            />
+          )}
         </div>
       </main>
       <SiteFooter />
@@ -157,13 +167,26 @@ function SectionTitle({ title, href }: { title: string; href?: string }) {
   );
 }
 
-function Shelf({ title, books, href }: { title: string; books: Parameters<typeof BookTile>[0]["book"][]; href: string }) {
+function Shelf({
+  title,
+  books,
+  href,
+  morphIds,
+}: {
+  title: string;
+  books: Parameters<typeof BookTile>[0]["book"][];
+  href: string;
+  morphIds: Set<number>;
+}) {
   return (
     <section>
       <SectionTitle title={title} href={href} />
-      <div className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-6 sm:gap-x-5">
+      {/* Утсан дээр тавиур шиг хажуу тийш гүйлгэнэ, өргөн дэлгэцэнд 6 баганатай */}
+      <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 [scrollbar-width:none] sm:mx-0 sm:grid sm:grid-cols-6 sm:gap-x-5 sm:gap-y-6 sm:overflow-visible sm:px-0 sm:pb-0">
         {books.map((b) => (
-          <BookTile key={b.id} book={b} />
+          <div key={b.id} className="w-[38%] shrink-0 snap-start sm:w-auto">
+            <BookTile book={b} morph={morphIds.has(b.id)} />
+          </div>
         ))}
       </div>
     </section>

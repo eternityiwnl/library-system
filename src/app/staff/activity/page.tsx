@@ -6,6 +6,7 @@ import { containsPattern } from "@/lib/catalog";
 import { formatDateTime } from "@/lib/format";
 import { AUDIT_ACTIONS, type AuditAction } from "@/lib/labels";
 import { requireRole } from "@/lib/session";
+import { single } from "@/lib/params";
 
 const PAGE_SIZE = 50;
 
@@ -15,7 +16,7 @@ export default async function ActivityPage({
   searchParams: Promise<{ action?: string; q?: string; page?: string }>;
 }) {
   await requireRole("admin");
-  const params = await searchParams;
+  const params = single(await searchParams);
   const action = params.action && params.action in AUDIT_ACTIONS ? (params.action as AuditAction) : null;
   const query = (params.q ?? "").trim();
   const page = Math.max(1, Number(params.page) || 1);

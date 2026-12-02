@@ -8,6 +8,7 @@ import { normalizeInventoryNumber, selectLoans, TODAY } from "@/lib/circulation"
 import { normalizePhone } from "@/lib/phone";
 import { requireRole } from "@/lib/session";
 import { LoansTable } from "./loans-table";
+import { single } from "@/lib/params";
 
 const PAGE_SIZE = 30;
 
@@ -25,7 +26,7 @@ export default async function LoansPage({
   searchParams: Promise<{ status?: string; q?: string; page?: string }>;
 }) {
   await requireRole("admin", "librarian");
-  const params = await searchParams;
+  const params = single(await searchParams);
   const tab: Tab = params.status && params.status in TABS ? (params.status as Tab) : "active";
   const query = (params.q ?? "").trim();
   const page = Math.max(1, Number(params.page) || 1);

@@ -55,17 +55,23 @@
   --font-serif: var(--font-literata), Georgia, "Times New Roman", serif;
 }
 
+/*
+ * Харанхуй горим: <html data-theme="dark">. layout.tsx-ийн жижиг скрипт хуудас зурагдахаас
+ * өмнө хэрэглэгчийн сонголт (localStorage) эсвэл системийн тохиргоогоор тавина.
+ * Бүх dark: utility энэ атрибутыг дагана.
+ */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
 :root {
   --background: var(--color-zinc-50);
   --foreground: #16201a;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: var(--color-zinc-950);
-    --foreground: #e9ece6;
-    color-scheme: dark;
-  }
+:root[data-theme="dark"] {
+  --background: var(--color-zinc-950);
+  --foreground: #e9ece6;
+  color-scheme: dark;
 }
 
 body {
@@ -96,14 +102,64 @@ body {
     text-transform: uppercase;
     white-space: nowrap;
   }
-  @media (prefers-color-scheme: dark) {
-    thead {
-      background: color-mix(in srgb, var(--color-zinc-800) 45%, transparent);
+  [data-theme="dark"] thead {
+    background: color-mix(in srgb, var(--color-zinc-800) 45%, transparent);
+  }
+
+  /* Гараар шилжихэд харагдах тод хүрээ — хулганаар дарахад гарахгүй (WCAG 2.4.7) */
+  :focus-visible {
+    outline: 2px solid var(--color-emerald-600);
+    outline-offset: 2px;
+  }
+
+  /* Хөдөлгөөн багасгах тохиргоотой хүнд анимаци, шилжилтийг унтраана */
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+    ::view-transition-group(*),
+    ::view-transition-old(*),
+    ::view-transition-new(*) {
+      animation: none !important;
     }
   }
 
   input::placeholder,
   textarea::placeholder {
     color: var(--color-zinc-400);
+  }
+}
+
+/*
+ * Хуудас хоорондын шилжилт (React <ViewTransition>, Next.js навигаци).
+ * Номын хавтас жагсаалтаас номын хуудас руу "нисч" очно (.morph), бусад нь зөөлөн бүдгэрнэ.
+ */
+::view-transition-group(.morph) {
+  animation-duration: 380ms;
+  animation-timing-function: cubic-bezier(0.2, 0.75, 0.25, 1);
+}
+::view-transition-image-pair(.morph) {
+  animation-name: via-blur;
+}
+@keyframes via-blur {
+  30% {
+    filter: blur(2px);
+  }
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+}
+
+/* Мэдэгдэл (toast) доороос гулсаж гарна */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
   }
 }

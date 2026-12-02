@@ -20,7 +20,7 @@ export default async function LoginPage() {
   if (session) redirect(homeFor(session.user.role));
 
   return (
-    <main className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+    <main id="main" className="grid flex-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
       {/* Брэндийн хэсэг — зөвхөн өргөн дэлгэцэнд */}
       <section className="relative hidden flex-col justify-between overflow-hidden bg-forest-900 p-12 text-forest-200 lg:flex">
         <Link href="/" className="flex items-center gap-3 text-white">

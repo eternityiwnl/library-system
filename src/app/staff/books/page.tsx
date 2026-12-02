@@ -3,6 +3,7 @@ import { BookCover } from "@/components/book-cover";
 import { Card, LinkButton, PageHeader } from "@/components/ui";
 import { listCategories, searchBooks } from "@/lib/catalog";
 import { requireRole } from "@/lib/session";
+import { single } from "@/lib/params";
 
 const PAGE_SIZE = 25;
 
@@ -12,7 +13,7 @@ export default async function BooksPage({
   searchParams: Promise<{ q?: string; category?: string; page?: string }>;
 }) {
   await requireRole("admin", "librarian");
-  const { q = "", category = "", page: pageParam } = await searchParams;
+  const { q = "", category = "", page: pageParam } = single(await searchParams);
   const query = q.trim();
   const categoryId = Number(category) || null;
   const page = Math.max(1, Number(pageParam) || 1);

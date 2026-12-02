@@ -40,7 +40,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
           <div
             key={t.id}
             role={t.tone === "error" ? "alert" : "status"}
-            className={`pointer-events-auto flex w-full items-start gap-3 rounded-md border px-4 py-3 text-sm shadow-lg ${styles[t.tone]}`}
+            className={`pointer-events-auto flex w-full animate-[toast-in_220ms_ease-out] items-start gap-3 rounded-lg border px-4 py-3 text-sm shadow-lg ${styles[t.tone]}`}
           >
             <p className="flex-1">{t.message}</p>
             <button type="button" onClick={() => dismiss(t.id)} aria-label="Хаах" className="opacity-60 hover:opacity-100">

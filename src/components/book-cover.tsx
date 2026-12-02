@@ -1,5 +1,6 @@
 // Номын хавтас: зурагтай бол зураг, үгүй бол нэрээс нь үүсгэсэн даавуун хавтас.
 // Серверийн болон клиент компонентод аль алинд нь ажиллана.
+import { ViewTransition } from "react";
 
 // Хавтасны өнгө (даавуун хавтасны өнгөнүүд) — бүгд цагаан бичигтэй 4.5:1+ тодролтой
 const PALETTE = ["#1f4d3a", "#1f3a5f", "#6e2a2a", "#4b2d52", "#1d4f55", "#7a2943", "#34373a", "#6b4a1f"];
@@ -38,10 +39,31 @@ export function BookCover({
   book,
   size = "md",
   className = "",
+  morph = false,
 }: {
   book: { id: number; title: string; author?: string | null; coverVersion: number | null };
   size?: "xs" | "sm" | "md" | "lg";
   className?: string;
+  /** Хуудас хооронд шилжихэд энэ хавтас шинэ хуудасны хавтас руу "нисч" очно. Нэг хуудсанд нэг номд л тавина. */
+  morph?: boolean;
+}) {
+  const cover = <CoverFace book={book} size={size} className={className} />;
+  if (!morph) return cover;
+  return (
+    <ViewTransition name={`cover-${book.id}`} share="morph" default="none">
+      {cover}
+    </ViewTransition>
+  );
+}
+
+function CoverFace({
+  book,
+  size,
+  className,
+}: {
+  book: { id: number; title: string; author?: string | null; coverVersion: number | null };
+  size: "xs" | "sm" | "md" | "lg";
+  className: string;
 }) {
   const fontSize = { xs: "text-[5px]", sm: "text-[9px]", md: "text-xs", lg: "text-base" }[size];
   // Дуудагч өргөн (w-20, sm:w-24 г.м.) өгсөн бол өгөгдмөл өргөнийг нэмэхгүй — CSS-ийн дарааллаас болж зөрчилдөхгүй

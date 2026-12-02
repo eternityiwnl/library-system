@@ -11,7 +11,7 @@ export default async function PasswordPage() {
   const user = await requireUser({ allowPasswordChange: true });
 
   return (
-    <main className="flex flex-1 items-center justify-center px-4 py-16">
+    <main id="main" className="flex flex-1 items-center justify-center px-4 py-16">
       <div className="flex w-full max-w-sm flex-col gap-5 rounded-2xl border border-zinc-200 bg-white p-7 shadow-raised dark:border-zinc-800 dark:bg-zinc-900">
         <LogoMark className="size-10" />
         <h1 className="font-serif text-3xl font-semibold tracking-tight">Нууц үг солих</h1>

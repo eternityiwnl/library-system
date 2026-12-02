@@ -27,7 +27,7 @@ export function BookCard({ book }: { book: CardBook }) {
       href={`/catalog/${book.id}`}
       className="group flex h-full gap-4 rounded-xl border border-zinc-200 bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:border-emerald-600/40 hover:shadow-raised dark:border-zinc-800 dark:bg-zinc-900"
     >
-      <BookCover book={book} size="sm" className="w-20 sm:w-24" />
+      <BookCover book={book} size="sm" className="w-20 sm:w-24" morph />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="text-[11px] font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">{book.category}</p>
         <h3 className="font-serif text-[1.05rem] leading-snug font-semibold group-hover:text-emerald-800 dark:group-hover:text-emerald-300">
@@ -47,12 +47,13 @@ export function BookCard({ book }: { book: CardBook }) {
 }
 
 /** Нүүр хуудасны тавиур: хавтас голлосон босоо карт */
-export function BookTile({ book }: { book: CardBook }) {
+export function BookTile({ book, morph = false }: { book: CardBook; morph?: boolean }) {
   return (
     <Link href={`/catalog/${book.id}`} className="group flex flex-col gap-2.5">
       <BookCover
         book={book}
         size="md"
+        morph={morph}
         className="transition duration-300 group-hover:-translate-y-1 group-hover:rotate-[-1deg] group-hover:shadow-raised"
       />
       <div>

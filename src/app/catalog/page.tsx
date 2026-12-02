@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search, SearchX } from "lucide-react";
+import { Search, SearchX, X } from "lucide-react";
 import { BookCard } from "@/components/book-card";
 import { Pagination } from "@/components/ui";
 import { listCategories, searchBooks } from "@/lib/catalog";
+import { single } from "@/lib/params";
 
 export const metadata: Metadata = { title: "Ном хайх — Хүрээ Номын сан" };
 
@@ -12,23 +13,30 @@ const PAGE_SIZE = 24;
 export default async function CatalogPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string; page?: string }>;
+  searchParams: Promise<{ q?: string; category?: string; page?: string; sort?: string }>;
 }) {
-  const params = await searchParams;
+  const params = single(await searchParams);
   const query = (params.q ?? "").trim();
   const categoryId = Number(params.category) || null;
   const page = Math.max(1, Number(params.page) || 1);
+  // Өгөгдмөл: хайлттай бол нэрээр, үгүй бол шинээр нэмэгдсэнээр
+  const defaultSort = query ? "title" : "newest";
+  const sort: "title" | "newest" = params.sort === "title" || params.sort === "newest" ? params.sort : defaultSort;
 
   const [{ rows, total, pages }, categories] = await Promise.all([
-    searchBooks({ query, categoryId, page, pageSize: PAGE_SIZE, order: query ? "title" : "newest" }),
+    searchBooks({ query, categoryId, page, pageSize: PAGE_SIZE, order: sort }),
     listCategories(),
   ]);
+  const categoryName = categories.find((c) => c.id === categoryId)?.name;
 
-  const href = (next: { category?: number | null; page?: number }) => {
+  const href = (next: { q?: string; category?: number | null; page?: number; sort?: string }) => {
+    const q = next.q === undefined ? query : next.q;
     const category = next.category === undefined ? categoryId : next.category;
+    const nextSort = next.sort ?? sort;
     const p = new URLSearchParams({
-      ...(query && { q: query }),
+      ...(q && { q }),
       ...(category && { category: String(category) }),
+      ...(nextSort !== (q ? "title" : "newest") && { sort: nextSort }),
       ...(next.page && next.page > 1 && { page: String(next.page) }),
     });
     return `/catalog${p.size ? `?${p}` : ""}`;
@@ -74,20 +82,36 @@ export default async function CatalogPage({
         </nav>
       )}
 
-      {(query || categoryId) && (
-        <p className="mb-4 text-sm text-zinc-500">
-          {total} ном олдлоо
-          {query && (
-            <>
-              {" "}
-              ·{" "}
-              <Link href={categoryId ? `/catalog?category=${categoryId}` : "/catalog"} className="hover:underline">
-                хайлт цэвэрлэх
-              </Link>
-            </>
+      {/* Үр дүнгийн мөр: тоо, идэвхтэй шүүлтүүрүүд (× дарж арилгана), эрэмбэ */}
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="font-medium tabular-nums">{total} ном</span>
+          {query && <FilterChip label={`«${query}»`} removeHref={href({ q: "", page: 1 })} />}
+          {categoryId && <FilterChip label={categoryName ?? "Ангилал"} removeHref={href({ category: null, page: 1 })} />}
+          {query && categoryId && (
+            <Link href="/catalog" className="text-zinc-500 underline-offset-2 hover:text-zinc-900 hover:underline dark:hover:text-zinc-100">
+              Бүгдийг цэвэрлэх
+            </Link>
           )}
-        </p>
-      )}
+        </div>
+        <div className="flex rounded-lg border border-zinc-300 bg-white p-0.5 text-sm shadow-card dark:border-zinc-700 dark:bg-zinc-900" role="group" aria-label="Эрэмбэлэх">
+          {(
+            [
+              ["newest", "Шинэ"],
+              ["title", "Нэрээр"],
+            ] as const
+          ).map(([value, label]) => (
+            <Link
+              key={value}
+              href={href({ sort: value, page: 1 })}
+              aria-current={sort === value ? "true" : undefined}
+              className="rounded-md px-3 py-1 text-zinc-600 transition-colors hover:text-zinc-900 aria-[current=true]:bg-forest-900 aria-[current=true]:text-white dark:text-zinc-400 dark:hover:text-zinc-100 dark:aria-[current=true]:bg-emerald-700"
+            >
+              {label}
+            </Link>
+          ))}
+        </div>
+      </div>
 
       {rows.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2">
@@ -104,5 +128,21 @@ export default async function CatalogPage({
 
       <Pagination page={page} pages={pages} href={(p) => href({ page: p })} />
     </>
+  );
+}
+
+/** Идэвхтэй шүүлтүүр — × дарахад тэр шүүлтүүргүй хуудас руу */
+function FilterChip({ label, removeHref }: { label: string; removeHref: string }) {
+  return (
+    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 py-1 pr-1 pl-3 text-emerald-900 ring-1 ring-emerald-600/20 ring-inset dark:bg-emerald-950 dark:text-emerald-100 dark:ring-emerald-400/20">
+      {label}
+      <Link
+        href={removeHref}
+        aria-label={`${label} шүүлтүүрийг арилгах`}
+        className="grid size-5 place-items-center rounded-full text-emerald-700 transition-colors hover:bg-emerald-600/15 dark:text-emerald-300"
+      >
+        <X className="size-3.5" aria-hidden />
+      </Link>
+    </span>
   );
 }

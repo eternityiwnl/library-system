@@ -82,8 +82,8 @@ export default async function CatalogBookPage({ params }: { params: Promise<{ id
       </Link>
 
       <div className="grid gap-8 sm:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:gap-12">
-        <div className="mx-auto w-48 sm:mx-0 sm:w-full">
-          <BookCover book={book} size="lg" className="shadow-raised" />
+        <div className="mx-auto w-48 sm:sticky sm:top-24 sm:mx-0 sm:w-full sm:self-start">
+          <BookCover book={book} size="lg" className="shadow-raised" morph />
         </div>
 
         <div className="flex min-w-0 flex-col gap-6">
@@ -96,7 +96,20 @@ export default async function CatalogBookPage({ params }: { params: Promise<{ id
           </div>
 
           <Card className="flex flex-col items-start gap-2 border-l-4 border-l-emerald-600">
-            <AvailabilityBadge available={stock.available} copies={stock.copies} />
+            <div className="flex flex-wrap items-center gap-3">
+              <AvailabilityBadge available={stock.available} copies={stock.copies} />
+              {stock.copies > 0 && stock.copies <= 12 && (
+                // Хувь бүр нэг дүрс: дүүрэн = номын санд байгаа, хоосон = зээлэгдсэн / ашиглах боломжгүй
+                <span className="flex gap-1" aria-label={`${stock.copies} хувиас ${stock.available} нь байгаа`}>
+                  {Array.from({ length: stock.copies }, (_, i) => (
+                    <span
+                      key={i}
+                      className={`h-4 w-2.5 rounded-[2px] ${i < stock.available ? "bg-emerald-600 dark:bg-emerald-400" : "border border-zinc-300 dark:border-zinc-600"}`}
+                    />
+                  ))}
+                </span>
+              )}
+            </div>
             <p className="text-sm text-zinc-600 dark:text-zinc-400">
               {stock.available > 0
                 ? "Номын санд ирж зээлж авна уу."
@@ -135,7 +148,7 @@ export default async function CatalogBookPage({ params }: { params: Promise<{ id
           </h2>
           <div className="grid grid-cols-3 gap-x-4 gap-y-6 sm:grid-cols-4 sm:gap-x-5 lg:grid-cols-6">
             {others.map((b) => (
-              <BookTile key={b.id} book={b} />
+              <BookTile key={b.id} book={b} morph />
             ))}
           </div>
         </section>

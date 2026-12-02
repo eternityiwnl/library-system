@@ -10,13 +10,14 @@ import { formatPhone, normalizePhone } from "@/lib/phone";
 import { requireRole } from "@/lib/session";
 import { LoansTable } from "../loans/loans-table";
 import { LendForm, ReturnForm } from "./forms";
+import { single } from "@/lib/params";
 
 const inputClass =
   "h-10 min-w-0 flex-1 rounded-md border border-zinc-300 bg-white px-3 text-base outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-600/20 dark:border-zinc-700 dark:bg-zinc-900 sm:text-sm";
 
 export default async function CirculationPage({ searchParams }: { searchParams: Promise<{ reader?: string }> }) {
   await requireRole("admin", "librarian");
-  const query = ((await searchParams).reader ?? "").trim();
+  const query = (single(await searchParams).reader ?? "").trim();
 
   return (
     <>

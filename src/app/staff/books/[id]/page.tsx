@@ -9,6 +9,7 @@ import { updateBook } from "../actions";
 import { BookForm } from "../book-form";
 import { AddCopiesForm, CopyRow, DeleteBookButton } from "./copies";
 import { CoverUploader } from "./cover-uploader";
+import { single } from "@/lib/params";
 
 export default async function BookPage({
   params,
@@ -20,7 +21,7 @@ export default async function BookPage({
   await requireRole("admin", "librarian");
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
-  const { created } = await searchParams;
+  const { created } = single(await searchParams);
 
   const [[book], copies, categories] = await Promise.all([
     db.select().from(books).where(eq(books.id, id)).limit(1),

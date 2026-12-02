@@ -3,6 +3,8 @@ import { BookOpen, LogOut } from "lucide-react";
 import { signOut } from "@/app/actions";
 import { getSession } from "@/lib/session";
 import { HeaderLink } from "./header-link";
+import { HeaderSearch } from "./header-search";
+import { ThemeToggle } from "./theme-toggle";
 
 /** Номын сангийн тэмдэг — толгой, нэвтрэх хуудас, ажилтны цэсэнд ижил */
 export function LogoMark({ className = "size-8", onDark = false }: { className?: string; onDark?: boolean }) {
@@ -22,7 +24,11 @@ export async function SiteHeader() {
   const role = session?.user.role;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-zinc-50/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/85">
+    <header
+      className="sticky top-0 z-30 border-b border-zinc-200/80 bg-zinc-50/85 backdrop-blur-md dark:border-zinc-800/80 dark:bg-zinc-950/85"
+      // Хуудас солигдоход толгой хөдөлгөөнгүй үлдэнэ (бусад хэсэг бүдгэрч солигдоно)
+      style={{ viewTransitionName: "site-header" }}
+    >
       <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-4 px-4">
         <Link href="/" className="flex items-center gap-2.5 whitespace-nowrap" aria-label="Хүрээ Номын сан — нүүр хуудас">
           <LogoMark />
@@ -37,8 +43,10 @@ export async function SiteHeader() {
             Номын сан
           </span>
         </Link>
+        <HeaderSearch />
         <nav className="flex items-center gap-0.5 overflow-x-auto text-sm [scrollbar-width:none] sm:gap-1">
           <HeaderLink href="/catalog">Ном хайх</HeaderLink>
+          <ThemeToggle className="grid size-9 shrink-0 place-items-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-200/60 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100" />
           {role === "reader" && <HeaderLink href="/me">Миний ном</HeaderLink>}
           {role && role !== "reader" && <HeaderLink href="/staff">Ажлын хэсэг</HeaderLink>}
           {session ? (

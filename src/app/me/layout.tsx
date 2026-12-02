@@ -6,7 +6,7 @@ export default function ReaderLayout({ children }: { children: ReactNode }) {
   return (
     <>
       <SiteHeader />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
+      <main id="main" className="mx-auto w-full max-w-3xl flex-1 px-4 py-10">
         <ToastProvider>{children}</ToastProvider>
       </main>
       <SiteFooter />

@@ -7,6 +7,7 @@ import { requireRole } from "@/lib/session";
 import { realEmail } from "@/lib/users";
 import { containsPattern } from "@/lib/catalog";
 import { formatPhone } from "@/lib/phone";
+import { single } from "@/lib/params";
 
 const PAGE_SIZE = 25;
 
@@ -16,7 +17,7 @@ export default async function ReadersPage({
   searchParams: Promise<{ q?: string; page?: string }>;
 }) {
   await requireRole("admin", "librarian");
-  const { q = "", page: pageParam } = await searchParams;
+  const { q = "", page: pageParam } = single(await searchParams);
   const query = q.trim();
   const page = Math.max(1, Number(pageParam) || 1);
 

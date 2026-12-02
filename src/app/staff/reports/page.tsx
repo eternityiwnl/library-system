@@ -8,13 +8,14 @@ import { formatMoney } from "@/lib/format";
 import { formatPhone } from "@/lib/phone";
 import { requireRole } from "@/lib/session";
 import { MonthlyColumns, RankedBars } from "./charts";
+import { single } from "@/lib/params";
 
 const RANGES = { "30": "30 хоног", "90": "3 сар", "365": "1 жил", all: "Бүх хугацаа" } as const;
 type Range = keyof typeof RANGES;
 
 export default async function ReportsPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
   await requireRole("admin", "librarian");
-  const param = (await searchParams).range;
+  const param = single(await searchParams).range;
   const range: Range = param && param in RANGES ? (param as Range) : "30";
   // Хугацааны эхлэл (Улаанбаатарын өдрөөр)
   const since = range === "all" ? null : sql`(${TODAY} - ${Number(range)}::integer)::timestamp AT TIME ZONE 'Asia/Ulaanbaatar'`;
