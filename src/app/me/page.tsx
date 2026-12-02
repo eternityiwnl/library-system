@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { and, desc, eq, isNotNull } from "drizzle-orm";
+import { and, desc, eq, inArray, isNotNull } from "drizzle-orm";
 import { BookOpen, CalendarClock, CircleCheck, KeyRound, Phone } from "lucide-react";
 import { db } from "@/db";
-import { bookCopies, books, fines, loans } from "@/db/schema";
+import { bookCopies, books, categories, fines, loans } from "@/db/schema";
 import { Badge, Card, Notice } from "@/components/ui";
 import { activeLoansOf, getSettings, selectLoans } from "@/lib/circulation";
 import { formatDate, formatMoney } from "@/lib/format";
@@ -33,6 +33,20 @@ export default async function ReaderHome() {
       .orderBy(desc(fines.createdAt)),
     getSettings(),
   ]);
+
+  // Хавтасны өнгө ангиллаас хамаардаг — харагдах номуудын ангиллыг нэг query-гээр авна
+  const bookIds = [...new Set([...current, ...history].map((l) => l.bookId))];
+  const categoryOf = new Map(
+    bookIds.length
+      ? (
+          await db
+            .select({ id: books.id, name: categories.name })
+            .from(books)
+            .innerJoin(categories, eq(categories.id, books.categoryId))
+            .where(inArray(books.id, bookIds))
+        ).map((r) => [r.id, r.name])
+      : [],
+  );
 
   const overdue = current.filter((l) => l.daysOverdue > 0);
   const unpaidTotal = unpaidFines.reduce((sum, f) => sum + f.amount, 0);
@@ -116,7 +130,7 @@ export default async function ReaderHome() {
                 className={`flex items-center gap-4 ${loan.daysOverdue > 0 ? "border-l-4 border-l-red-500" : ""}`}
               >
                 <Link href={`/catalog/${loan.bookId}`} tabIndex={-1} aria-hidden className="shrink-0">
-                  <BookCover book={{ id: loan.bookId, title: loan.title, author: loan.author, coverVersion: loan.coverVersion }} size="sm" className="w-14 sm:w-16" />
+                  <BookCover book={{ id: loan.bookId, title: loan.title, author: loan.author, coverVersion: loan.coverVersion, category: categoryOf.get(loan.bookId) }} size="sm" className="w-14 sm:w-16" />
                 </Link>
                 <div className="min-w-0 flex-1">
                   <Link href={`/catalog/${loan.bookId}`} className="font-serif text-lg leading-snug font-semibold hover:underline">
@@ -168,7 +182,7 @@ export default async function ReaderHome() {
             <ul className="divide-y divide-zinc-100 text-sm dark:divide-zinc-800">
               {history.map((h) => (
                 <li key={h.id} className="flex items-center gap-3 px-5 py-2.5">
-                  <BookCover book={{ id: h.bookId, title: h.title, coverVersion: h.coverVersion }} size="xs" className="w-7" />
+                  <BookCover book={{ id: h.bookId, title: h.title, coverVersion: h.coverVersion, category: categoryOf.get(h.bookId) }} size="xs" className="w-7" />
                   <Link href={`/catalog/${h.bookId}`} className="min-w-0 flex-1 truncate font-medium hover:underline">
                     {h.title}
                   </Link>

@@ -1,15 +1,7 @@
 // Номын хавтас: зурагтай бол зураг, үгүй бол нэрээс нь үүсгэсэн даавуун хавтас.
 // Серверийн болон клиент компонентод аль алинд нь ажиллана.
 import { ViewTransition } from "react";
-
-// Хавтасны өнгө (даавуун хавтасны өнгөнүүд) — бүгд цагаан бичигтэй 4.5:1+ тодролтой
-const PALETTE = ["#1f4d3a", "#1f3a5f", "#6e2a2a", "#4b2d52", "#1d4f55", "#7a2943", "#34373a", "#6b4a1f"];
-
-function hash(text: string) {
-  let h = 0;
-  for (const ch of text) h = (h * 31 + ch.codePointAt(0)!) | 0;
-  return Math.abs(h);
-}
+import { coverColor } from "@/lib/cover-colors";
 
 export function coverUrl(bookId: number, version: number) {
   return `/covers/${bookId}?v=${version}`;
@@ -41,7 +33,7 @@ export function BookCover({
   className = "",
   morph = false,
 }: {
-  book: { id: number; title: string; author?: string | null; coverVersion: number | null };
+  book: { id: number; title: string; author?: string | null; coverVersion: number | null; category?: string | null };
   size?: "xs" | "sm" | "md" | "lg";
   className?: string;
   /** Хуудас хооронд шилжихэд энэ хавтас шинэ хуудасны хавтас руу "нисч" очно. Нэг хуудсанд нэг номд л тавина. */
@@ -61,7 +53,7 @@ function CoverFace({
   size,
   className,
 }: {
-  book: { id: number; title: string; author?: string | null; coverVersion: number | null };
+  book: { id: number; title: string; author?: string | null; coverVersion: number | null; category?: string | null };
   size: "xs" | "sm" | "md" | "lg";
   className: string;
 }) {
@@ -87,7 +79,8 @@ function CoverFace({
     );
   }
 
-  const color = PALETTE[hash(book.title) % PALETTE.length];
+  // Ангиллаас хамаарсан өнгө (хайр дурлал → улаан, байгаль → ногоон…) — src/lib/cover-colors.ts
+  const color = coverColor(book.title, book.category);
   const tiny = size === "xs";
   return (
     <div

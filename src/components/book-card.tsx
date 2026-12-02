@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { BookCover } from "./book-cover";
 import { Badge } from "./ui";
+import { CategoryDot } from "./category-dot";
 
 type CardBook = {
   id: number;
@@ -29,7 +30,10 @@ export function BookCard({ book }: { book: CardBook }) {
     >
       <BookCover book={book} size="sm" className="w-20 sm:w-24" morph />
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <p className="text-[11px] font-medium tracking-wide text-emerald-700 uppercase dark:text-emerald-400">{book.category}</p>
+        <p className="flex items-center gap-1.5 text-[11px] font-medium tracking-wide text-zinc-600 uppercase dark:text-zinc-400">
+          <CategoryDot name={book.category} className="size-2" />
+          {book.category}
+        </p>
         <h3 className="font-serif text-[1.05rem] leading-snug font-semibold group-hover:text-emerald-800 dark:group-hover:text-emerald-300">
           {book.title}
         </h3>

@@ -7,6 +7,7 @@ import { BookTile } from "@/components/book-card";
 import { BookCover } from "@/components/book-cover";
 import { SiteFooter, SiteHeader } from "@/components/site-header";
 import { searchBooks } from "@/lib/catalog";
+import { CategoryDot } from "@/components/category-dot";
 
 export default async function Home() {
   const [{ rows: newest }, [titles], [copies], categoryList, popularIds] = await Promise.all([
@@ -122,6 +123,7 @@ export default async function Home() {
                     href={`/catalog?category=${c.id}`}
                     className="group flex items-center gap-2 rounded-full border border-zinc-300 bg-white py-2 pr-2 pl-4 text-sm shadow-card transition hover:border-emerald-600 hover:text-emerald-800 dark:border-zinc-700 dark:bg-zinc-900 dark:hover:text-emerald-300"
                   >
+                    <CategoryDot name={c.name} />
                     {c.name}
                     <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs text-zinc-500 tabular-nums transition group-hover:bg-emerald-50 group-hover:text-emerald-700 dark:bg-zinc-800 dark:group-hover:bg-emerald-950 dark:group-hover:text-emerald-300">
                       {c.n}

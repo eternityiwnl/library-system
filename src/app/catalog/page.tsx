@@ -5,6 +5,7 @@ import { BookCard } from "@/components/book-card";
 import { Pagination } from "@/components/ui";
 import { listCategories, searchBooks } from "@/lib/catalog";
 import { single } from "@/lib/params";
+import { CategoryDot } from "@/components/category-dot";
 
 export const metadata: Metadata = { title: "Ном хайх — Хүрээ Номын сан" };
 
@@ -76,7 +77,10 @@ export default async function CatalogPage({
               aria-current={(c.id === null ? !categoryId : categoryId === c.id) ? "page" : undefined}
               className="rounded-full border border-zinc-300 bg-white px-3.5 py-1.5 shadow-card transition hover:border-zinc-400 aria-[current=page]:border-forest-900 aria-[current=page]:bg-forest-900 aria-[current=page]:text-white dark:border-zinc-700 dark:bg-zinc-900 dark:hover:border-zinc-600 dark:aria-[current=page]:border-emerald-600 dark:aria-[current=page]:bg-emerald-700"
             >
-              {c.name}
+              <span className="inline-flex items-center gap-1.5">
+                {c.id !== null && <CategoryDot name={c.name} className="size-2" />}
+                {c.name}
+              </span>
             </Link>
           ))}
         </nav>

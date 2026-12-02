@@ -32,7 +32,7 @@ async function shrink(file: File): Promise<File> {
 export function CoverUploader({
   book,
 }: {
-  book: { id: number; title: string; author: string; coverVersion: number | null };
+  book: { id: number; title: string; author: string; coverVersion: number | null; category?: string | null };
 }) {
   const [result, setResult] = useState<FormState>({});
   const [preview, setPreview] = useState<string | null>(null);

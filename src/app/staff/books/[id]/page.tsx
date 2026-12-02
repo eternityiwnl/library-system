@@ -50,7 +50,7 @@ export default async function BookPage({
       {created && <Notice tone="success">Номыг бүртгэлээ.</Notice>}
 
       <Card>
-        <CoverUploader book={book} />
+        <CoverUploader book={{ ...book, category: categories.find((c) => c.id === book.categoryId)?.name }} />
       </Card>
 
       <Card>
